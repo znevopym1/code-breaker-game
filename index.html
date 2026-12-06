@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CODE BREAKER // AI 암호 해독 터미널</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700;800&family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Background Effects -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="crt-overlay" aria-hidden="true"></div>
+  <div id="alert-vignette" class="alert-vignette" aria-hidden="true"></div>
+
+  <!-- Top Persistent HUD -->
+  <header id="top-hud" class="top-hud">
+    <div class="hud-left">
+      <button id="btn-hud-home" class="brand-btn" title="메인 터미널로 이동">
+        <span class="brand-dot"></span>
+        <span class="brand-title">CODE_BREAKER</span>
+        <span class="brand-ver">v4.2</span>
+      </button>
+      <div class="sys-status-pill">
+        <span class="pulse-indicator"></span>
+        <span id="hud-conn-status">SYS.LINK // READY</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-stat-chip">
+        <span class="chip-label">RANK</span>
+        <span id="hud-rank" class="chip-val neon-cyan">SCRIPT KIDDIE</span>
+      </div>
+      <div class="hud-stat-chip">
+        <span class="chip-label">RATING</span>
+        <span id="hud-rating" class="chip-val neon-green">1000</span>
+      </div>
+      <div class="hud-stat-chip">
+        <span class="chip-label">STREAK</span>
+        <span id="hud-streak" class="chip-val neon-amber">0</span>
+      </div>
+      <div class="hud-stat-chip">
+        <span class="chip-label">HIGH SCORE</span>
+        <span id="hud-highscore" class="chip-val">0</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <button id="btn-guide" class="hud-action-btn" title="보안 프로토콜 가이드">
+        <span class="icon">?</span>
+        <span class="btn-text">가이드</span>
+      </button>
+      <button id="btn-hud-stats" class="hud-action-btn" title="통계 및 AI 분석">
+        <span class="icon">◈</span>
+        <span class="btn-text">AI 통계</span>
+      </button>
+      <button id="btn-sound-toggle" class="hud-action-btn active" title="사운드 효과 켜기/끄기">
+        <span class="icon" id="sound-icon">🔊</span>
+        <span class="btn-text" id="sound-label">SFX ON</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Viewport -->
+  <main id="app-root" class="app-root">
+    <!-- ==================== SCREEN 1: START ==================== -->
+    <section id="screen-start" class="screen active">
+      <div class="start-grid">
+        <div class="start-hero-card terminal-panel">
+          <div class="panel-header">
+            <span class="panel-tag">// INTRUSION_INTERFACE</span>
+            <span class="panel-status neon-green">SOLVER ENGINE: VERIFIED</span>
+          </div>
+          <div class="hero-content">
+            <div class="hero-badge">AI-ADAPTIVE CRYPTOGRAPHIC PUZZLE</div>
+            <h1 class="glitch-title" data-text="CODE BREAKER">CODE BREAKER</h1>
+            <p class="hero-subtitle">
+              가상 메인프레임의 다중 보안 암호를 논리 추론으로 해독하라.<br />
+              모든 퍼즐은 <span class="neon-cyan">유일한 정답(100% 검증)</span>을 보장하며, 시스템 AI가 당신의 패턴을 학습합니다.
+            </p>
+
+            <div class="boot-console">
+              <div class="boot-console-bar">
+                <span>ROOT@TERMINAL:~# ./init_breach.sh</span>
+                <span class="neon-green">ONLINE</span>
+              </div>
+              <div id="boot-log-lines" class="boot-log-lines"></div>
+            </div>
+
+            <div class="hero-actions">
+              <button id="btn-start-modes" class="cyber-btn primary lg">
+                <span class="btn-glow"></span>
+                <span>▶ 침투 개시 // 모드 선택</span>
+              </button>
+              <button id="btn-start-quick" class="cyber-btn cyan lg">
+                <span>⚡ AI 추천 미션 바로 시작</span>
+              </button>
+              <button id="btn-start-stats" class="cyber-btn ghost">
+                <span>◈ 전술 통계 &amp; AI 프로파일</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="start-side-panel">
+          <div class="terminal-panel">
+            <div class="panel-header">
+              <span class="panel-tag">// OPERATIVE_DOSSIER</span>
+              <span class="panel-status" id="start-tier-tag">TIER I</span>
+            </div>
+            <div class="dossier-grid">
+              <div class="dossier-item">
+                <span class="dossier-label">최고 점수</span>
+                <strong id="start-best-score" class="dossier-value neon-green">0</strong>
+              </div>
+              <div class="dossier-item">
+                <span class="dossier-label">최장 연속 해독</span>
+                <strong id="start-best-streak" class="dossier-value neon-cyan">0연승</strong>
+              </div>
+              <div class="dossier-item">
+                <span class="dossier-label">해독 성공률</span>
+                <strong id="start-win-rate" class="dossier-value">0%</strong>
+              </div>
+              <div class="dossier-item">
+                <span class="dossier-label">보스 격파</span>
+                <strong id="start-boss-wins" class="dossier-value neon-amber">0회</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="terminal-panel">
+            <div class="panel-header">
+              <span class="panel-tag">// AI_THREAT_ASSESSMENT</span>
+              <span class="panel-status neon-cyan">ADAPTIVE</span>
+            </div>
+            <div id="start-ai-summary" class="ai-summary-box">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: MODE SELECT ==================== -->
+    <section id="screen-modes" class="screen">
+      <div class="screen-top-bar">
+        <div>
+          <div class="section-kicker">// TARGET_SELECTION</div>
+          <h2 class="section-title">침투 프로토콜 선택</h2>
+        </div>
+        <div class="difficulty-selector">
+          <span class="diff-label">난이도 모드:</span>
+          <div class="diff-pills" role="group" aria-label="난이도 설정">
+            <button class="diff-pill active" data-diff="adaptive">AI 적응형</button>
+            <button class="diff-pill" data-diff="standard">표준 (Stage 1)</button>
+            <button class="diff-pill" data-diff="hardcore">하드코어</button>
+          </div>
+          <button id="btn-modes-back" class="cyber-btn ghost sm">← 뒤로</button>
+        </div>
+      </div>
+
+      <div id="mode-cards-grid" class="mode-cards-grid">
+        <!-- Populated dynamically with live AI insights -->
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: GAME TERMINAL ==================== -->
+    <section id="screen-game" class="screen">
+      <!-- Game Status Strip -->
+      <div class="game-status-strip terminal-panel">
+        <div class="status-left">
+          <span id="game-mode-badge" class="mode-badge">NUMERIC CIPHER</span>
+          <span id="game-stage-badge" class="stage-badge">STAGE 01</span>
+          <span id="game-solver-badge" class="solver-badge" title="유일해 수학적 검증 완료">
+            ✓ UNIQUE KEY VERIFIED
+          </span>
+          <div id="boss-phase-bar" class="boss-phase-bar hidden">
+            <span class="boss-label">APEX CORE:</span>
+            <span class="phase-pip" data-phase="1">NODE 1</span>
+            <span class="phase-pip" data-phase="2">NODE 2</span>
+            <span class="phase-pip" data-phase="3">OMEGA</span>
+          </div>
+        </div>
+
+        <div class="status-center">
+          <div class="timer-block">
+            <div class="timer-meta">
+              <span>남은 시간</span>
+              <strong id="game-timer-text" class="timer-digits">02:00</strong>
+            </div>
+            <div class="timer-track">
+              <div id="game-timer-fill" class="timer-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="status-right">
+          <div class="mini-metric">
+            <span class="metric-lbl">시도 잔여</span>
+            <strong id="game-attempts-text" class="metric-val neon-cyan">7 / 7</strong>
+          </div>
+          <div class="mini-metric">
+            <span class="metric-lbl">현재 점수</span>
+            <strong id="game-score-text" class="metric-val neon-green">0</strong>
+          </div>
+          <div class="mini-metric">
+            <span class="metric-lbl">연승</span>
+            <strong id="game-streak-text" class="metric-val neon-amber">0</strong>
+          </div>
+          <button id="btn-abort-mission" class="cyber-btn danger sm">중단</button>
+        </div>
+      </div>
+
+      <!-- 3-Column Terminal Workspace -->
+      <div class="game-workspace">
+        <!-- LEFT COLUMN: Security Clues & Hint Controls -->
+        <div class="terminal-panel panel-clues">
+          <div class="panel-header">
+            <span class="panel-tag">// SECURITY_CONSTRAINTS</span>
+            <span id="clue-count-tag" class="panel-status neon-cyan">0 CLUES</span>
+          </div>
+
+          <div id="boss-directive-banner" class="boss-directive hidden"></div>
+
+          <div id="mode-reference-bar" class="mode-reference-bar hidden"></div>
+
+          <div id="clues-list" class="clues-list">
+            <!-- Verified clues injected here -->
+          </div>
+
+          <div class="clue-footer">
+            <button id="btn-request-hint" class="cyber-btn cyan full">
+              <span>🔍 정밀 힌트 해독</span>
+              <span id="hint-cost-badge" class="cost-badge">잔여 2회 · -150 PTS</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- CENTER COLUMN: Input Slots, Attempt Log & Keypad -->
+        <div class="terminal-panel panel-input">
+          <div class="panel-header">
+            <span class="panel-tag">// DECRYPTION_CONSOLE</span>
+            <span id="input-rule-hint" class="panel-status">4자리 입력</span>
+          </div>
+
+          <!-- Cipher Slots -->
+          <div class="cipher-display-area">
+            <div id="cipher-slots" class="cipher-slots" aria-label="암호 입력 슬롯">
+              <!-- 4 slots populated dynamically -->
+            </div>
+            <div id="input-feedback-banner" class="input-feedback-banner">
+              보안 규칙을 분석하고 해독 키를 입력하십시오.
+            </div>
+          </div>
+
+          <!-- Guess History -->
+          <div class="attempt-history-wrap">
+            <div class="subpanel-header">
+              <span>시도 기록 및 탐침 결과 (TELEMETRY)</span>
+              <span id="attempt-legend" class="legend-pills">
+                <span class="lg-strike">● STRIKE: 위치+값</span>
+                <span class="lg-ball">● BALL: 값만 일치</span>
+              </span>
+            </div>
+            <div id="attempt-history-list" class="attempt-history-list">
+              <div class="empty-history">아직 입력된 해독 시도가 없습니다.</div>
+            </div>
+          </div>
+
+          <!-- Tactile Keypad -->
+          <div class="keypad-wrap">
+            <div id="virtual-keypad" class="virtual-keypad">
+              <!-- Generated dynamically per mode -->
+            </div>
+            <div class="keypad-controls">
+              <button id="btn-key-clear" class="key-ctrl-btn">CLR [ESC]</button>
+              <button id="btn-key-back" class="key-ctrl-btn">⌫ DEL</button>
+              <button id="btn-key-submit" class="key-ctrl-btn exec">EXEC 해독 [ENTER]</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Live Code Log & AI Telemetry -->
+        <div class="terminal-panel panel-telemetry">
+          <div class="panel-header">
+            <span class="panel-tag">// LIVE_SYSTEM_LOG</span>
+            <span class="panel-status neon-green">STREAMING</span>
+          </div>
+
+          <div id="terminal-log-stream" class="terminal-log-stream">
+            <!-- Live typed system logs -->
+          </div>
+
+          <div class="ai-live-monitor">
+            <div class="subpanel-header">
+              <span>AI 감시 코어 (ADAPTIVE MONITOR)</span>
+              <span id="ai-difficulty-pill" class="ai-diff-pill">Lv.1</span>
+            </div>
+            <div id="ai-live-body" class="ai-live-body">
+              <!-- Populated by AI Engine -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: BREACH SUCCESS ==================== -->
+    <section id="screen-success" class="screen">
+      <div class="result-card terminal-panel success-theme">
+        <div class="unlock-visual">
+          <div class="lock-ring outer"></div>
+          <div class="lock-ring inner"></div>
+          <div class="lock-core">🔓</div>
+        </div>
+        <div class="result-kicker neon-green">// ACCESS_GRANTED :: FIREWALL BREACHED</div>
+        <h2 id="success-title" class="result-title">암호 해독 성공</h2>
+        <div id="success-code-reveal" class="revealed-code-row"></div>
+
+        <div id="success-breakdown" class="score-breakdown">
+          <!-- Populated dynamically -->
+        </div>
+
+        <div id="success-ai-note" class="result-ai-note"></div>
+
+        <div class="result-actions">
+          <button id="btn-next-stage" class="cyber-btn primary lg">
+            <span>▶ 다음 스테이지 침투</span>
+          </button>
+          <button id="btn-success-modes" class="cyber-btn ghost">
+            <span>모드 선택</span>
+          </button>
+          <button id="btn-success-stats" class="cyber-btn cyan">
+            <span>AI 분석 보기</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 5: FAILURE / LOCKDOWN ==================== -->
+    <section id="screen-fail" class="screen">
+      <div class="result-card terminal-panel fail-theme">
+        <div class="lockdown-visual">⚠</div>
+        <div class="result-kicker neon-red">// SYSTEM_LOCKDOWN :: INTRUSION BLOCKED</div>
+        <h2 id="fail-title" class="result-title">보안 차단 발생</h2>
+        <p id="fail-reason" class="fail-reason">허용된 시도 횟수를 초과했습니다.</p>
+
+        <div class="answer-reveal-box">
+          <span class="reveal-lbl">실제 보안 암호 (VERIFIED KEY)</span>
+          <div id="fail-code-reveal" class="revealed-code-row"></div>
+        </div>
+
+        <div id="fail-proof-box" class="fail-proof-box">
+          <!-- Shows how clues satisfy the secret -->
+        </div>
+
+        <div id="fail-ai-diagnosis" class="result-ai-note fail"></div>
+
+        <div class="result-actions">
+          <button id="btn-retry-mode" class="cyber-btn primary lg">
+            <span>↻ 동일 모드 재침투</span>
+          </button>
+          <button id="btn-fail-modes" class="cyber-btn ghost">
+            <span>모드 선택</span>
+          </button>
+          <button id="btn-fail-stats" class="cyber-btn cyan">
+            <span>약점 통계 확인</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 6: STATS & AI ANALYTICS ==================== -->
+    <section id="screen-stats" class="screen">
+      <div class="screen-top-bar">
+        <div>
+          <div class="section-kicker">// NEURAL_TELEMETRY</div>
+          <h2 class="section-title">전술 통계 및 AI 취약점 분석</h2>
+        </div>
+        <div class="stats-top-actions">
+          <button id="btn-reset-stats" class="cyber-btn danger sm">기록 초기화</button>
+          <button id="btn-stats-back" class="cyber-btn ghost sm">← 메인으로</button>
+        </div>
+      </div>
+
+      <div id="stats-kpi-grid" class="stats-kpi-grid"></div>
+
+      <div class="stats-main-grid">
+        <div class="terminal-panel">
+          <div class="panel-header">
+            <span class="panel-tag">// MODE_PERFORMANCE_MATRIX</span>
+            <span class="panel-status neon-cyan">ACCURACY &amp; SPEED</span>
+          </div>
+          <div id="stats-mode-bars" class="stats-mode-bars"></div>
+        </div>
+
+        <div class="terminal-panel">
+          <div class="panel-header">
+            <span class="panel-tag">// AI_BEHAVIORAL_DIAGNOSIS</span>
+            <span class="panel-status neon-amber">BOSS TARGETING</span>
+          </div>
+          <div id="stats-ai-profile" class="stats-ai-profile"></div>
+        </div>
+      </div>
+
+      <div class="terminal-panel stats-history-panel">
+        <div class="panel-header">
+          <span class="panel-tag">// RECENT_INTRUSION_LOGS</span>
+          <span class="panel-status" id="stats-log-count">0 RECORDS</span>
+        </div>
+        <div class="table-scroll">
+          <table class="logs-table">
+            <thead>
+              <tr>
+                <th>시각</th>
+                <th>모드</th>
+                <th>스테이지</th>
+                <th>결과</th>
+                <th>암호</th>
+                <th>시도</th>
+                <th>소요 시간</th>
+                <th>점수</th>
+              </tr>
+            </thead>
+            <tbody id="stats-history-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL: PROTOCOL GUIDE ==================== -->
+  <div id="modal-guide" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-card terminal-panel">
+      <div class="panel-header">
+        <span class="panel-tag">// PROTOCOL_MANUAL</span>
+        <button id="btn-close-guide" class="modal-close-btn">✕</button>
+      </div>
+      <div class="modal-body">
+        <h3 id="guide-modal-title" class="neon-cyan">CODE BREAKER 작전 교범</h3>
+        <div class="guide-grid">
+          <div class="guide-item">
+            <h4>1. 유일해 검증 시스템</h4>
+            <p>모든 암호와 초기 보안 힌트는 생성 즉시 전수 탐색 솔버(Solver)가 <strong>정답이 정확히 1개</strong>인지 검증합니다. 모순되거나 복수 정답이 존재하는 문제는 출제되지 않습니다.</p>
+          </div>
+          <div class="guide-item">
+            <h4>2. 탐침 피드백 (STRIKE / BALL)</h4>
+            <p><strong class="neon-green">STRIKE</strong>는 값과 위치 모두 정확함, <strong class="neon-cyan">BALL</strong>은 값은 포함되나 위치가 다름을 의미합니다. 초기 규칙 힌트와 시도 결과를 조합해 해독하세요.</p>
+          </div>
+          <div class="guide-item">
+            <h4>3. 5가지 해독 프로토콜</h4>
+            <ul>
+              <li><strong>숫자 암호:</strong> 0~9 숫자의 합·패리티·크기 비교 및 탐침 힌트 추론</li>
+              <li><strong>문자 암호:</strong> 허용 문자셋 내 모음·자음·알파벳 순서 규칙 해독</li>
+              <li><strong>기호 암호:</strong> 특수기호의 가중치(1~8)·대칭·속성(각진/곡선) 분석</li>
+              <li><strong>수학 암호:</strong> 수열 점화식 및 4자리 연립 방정식 해시 해독</li>
+              <li><strong>AI 보스:</strong> AI가 당신의 약점 데이터를 분석해 구성한 3단계 복합 코어</li>
+            </ul>
+          </div>
+          <div class="guide-item">
+            <h4>4. 키보드 단축키</h4>
+            <p>숫자(<code>0-9</code>), 문자(<code>A-Z</code>), 지우기(<code>Backspace</code>), 전체 지우기(<code>Esc</code>), 제출(<code>Enter</code>)을 지원합니다.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts (Classic defer order so file:// and http:// both work cleanly) -->
+  <script defer src="js/audio.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/ai-engine.js"></script>
+  <script defer src="js/solver.js"></script>
+  <script defer src="js/ui.js"></script>
+  <script defer src="js/game.js"></script>
+</body>
+</html>
